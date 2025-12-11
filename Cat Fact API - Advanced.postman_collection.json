@@ -1,0 +1,880 @@
+{
+	"info": {
+		"_postman_id": "b920028a-6755-4402-8f4b-ac5864e79583",
+		"name": "Cat Fact API - Advanced",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "22524603"
+	},
+	"item": [
+		{
+			"name": "Happy path",
+			"item": [
+				{
+					"name": "Get a list of breeds: 0 < limit < totalBreeds",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const json = pm.response.json();\r",
+									"\r",
+									"pm.test(\"Status code is 200\", () => {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is JSON\", () => {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response body is an object\", () => {\r",
+									"    pm.expect(json).to.be.an(\"object\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has data array\", () => {\r",
+									"    pm.expect(json).to.have.property(\"data\");\r",
+									"    pm.expect(json.data).to.be.an(\"array\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Pagination fields exist\", () => {\r",
+									"    pm.expect(json).to.have.property(\"current_page\");\r",
+									"    pm.expect(json).to.have.property(\"per_page\");\r",
+									"    pm.expect(json).to.have.property(\"last_page\");\r",
+									"    pm.expect(json).to.have.property(\"next_page_url\");\r",
+									"    pm.expect(json).to.have.property(\"prev_page_url\");\r",
+									"    pm.expect(json).to.have.property(\"total\");\r",
+									"    pm.expect(json).to.have.property(\"data\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Pagination fields have correct types\", () => {\r",
+									"    pm.expect(json.current_page).to.be.a(\"number\");\r",
+									"    pm.expect(json.per_page).to.be.a(\"number\");\r",
+									"    pm.expect(json.last_page).to.be.a(\"number\");\r",
+									"    pm.expect(json.total).to.be.a(\"number\");\r",
+									"    pm.expect(json.data).to.be.an(\"array\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Data array length matches per_page\", () => {\r",
+									"    pm.expect(json.data.length).to.be.at.most(json.per_page);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"last_page matches total/per_page\", () => {\r",
+									"    const expectedLastPage = Math.ceil(json.total / json.per_page);\r",
+									"    pm.expect(json.last_page).to.eql(expectedLastPage);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Data items have required fields\", () => {\r",
+									"    if (json.data.length > 0) {\r",
+									"        const item = json.data[0];\r",
+									"\r",
+									"        pm.expect(item).to.have.property(\"breed\");\r",
+									"        pm.expect(item).to.have.property(\"country\");\r",
+									"        pm.expect(item).to.have.property(\"origin\");\r",
+									"        pm.expect(item).to.have.property(\"coat\");\r",
+									"        pm.expect(item).to.have.property(\"pattern\");\r",
+									"\r",
+									"        pm.expect(item.breed).to.be.a(\"string\");\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									"pm.test(\"links array exists and is valid\", () => {\r",
+									"    pm.expect(json.links).to.be.an(\"array\");\r",
+									"    json.links.forEach(link => {\r",
+									"        pm.expect(link).to.have.property(\"url\");\r",
+									"        pm.expect(link).to.have.property(\"label\");\r",
+									"        pm.expect(link).to.have.property(\"active\");\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"pm.test(\"next_page_url correctness\", () => {\r",
+									"    if (json.current_page < json.last_page) {\r",
+									"        pm.expect(json.next_page_url).to.be.a(\"string\");\r",
+									"        pm.expect(json.next_page_url).to.include(`page=${json.current_page + 1}`);\r",
+									"    } else {\r",
+									"        pm.expect(json.next_page_url).to.eql(null);\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									"pm.test(\"prev_page_url correctness\", () => {\r",
+									"    if (json.current_page > 1) {\r",
+									"        pm.expect(json.prev_page_url).to.be.a(\"string\");\r",
+									"        pm.expect(json.prev_page_url).to.include(`page=${json.current_page - 1}`);\r",
+									"    } else {\r",
+									"        pm.expect(json.prev_page_url).to.eql(null);\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									"pm.test(\"links include Previous and Next\", () => {\r",
+									"    const labels = json.links.map(l => l.label);\r",
+									"    pm.expect(labels).to.include(\"Previous\");\r",
+									"    pm.expect(labels).to.include(\"Next\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/breeds?limit={{breedsLimit}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"breeds"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "{{breedsLimit}}",
+									"description": "limit the amount of results returned"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get a list of breeds: limit is a float",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const json = pm.response.json();\r",
+									"\r",
+									"pm.test(\"Status code is 200 for float limit\", () => {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is JSON\", () => {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response body is an object\", () => {\r",
+									"    pm.expect(json).to.be.an(\"object\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Pagination fields exist\", () => {\r",
+									"    pm.expect(json).to.have.property(\"current_page\");\r",
+									"    pm.expect(json).to.have.property(\"per_page\");\r",
+									"    pm.expect(json).to.have.property(\"last_page\");\r",
+									"    pm.expect(json).to.have.property(\"next_page_url\");\r",
+									"    pm.expect(json).to.have.property(\"prev_page_url\");\r",
+									"    pm.expect(json).to.have.property(\"total\");\r",
+									"    pm.expect(json).to.have.property(\"data\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Pagination fields have correct types\", () => {\r",
+									"    pm.expect(json.current_page).to.be.a(\"number\");\r",
+									"    pm.expect(json.per_page).to.be.a(\"number\");\r",
+									"    pm.expect(json.last_page).to.be.a(\"number\");\r",
+									"    pm.expect(json.total).to.be.a(\"number\");\r",
+									"    pm.expect(json.data).to.be.an(\"array\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"per_page equals the integer part of float limit\", () => {\r",
+									"    const sentLimit = parseFloat(pm.request.url.query.get('limit'));\r",
+									"    const expectedInt = Math.trunc(sentLimit);\r",
+									"\r",
+									"    pm.expect(json.per_page).to.eql(expectedInt);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Data array length does not exceed per_page\", () => {\r",
+									"    pm.expect(json.data.length).to.be.at.most(json.per_page);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"last_page matches total/per_page\", () => {\r",
+									"    const expectedLastPage = Math.ceil(json.total / json.per_page);\r",
+									"    pm.expect(json.last_page).to.eql(expectedLastPage);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Data items have required fields\", () => {\r",
+									"    if (json.data.length > 0) {\r",
+									"        const item = json.data[0];\r",
+									"\r",
+									"        pm.expect(item).to.have.property(\"breed\");\r",
+									"        pm.expect(item).to.have.property(\"country\");\r",
+									"        pm.expect(item).to.have.property(\"origin\");\r",
+									"        pm.expect(item).to.have.property(\"coat\");\r",
+									"        pm.expect(item).to.have.property(\"pattern\");\r",
+									"\r",
+									"        pm.expect(item.breed).to.be.a(\"string\");\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									"pm.test(\"links array exists and is valid\", () => {\r",
+									"    pm.expect(json.links).to.be.an(\"array\");\r",
+									"    json.links.forEach(link => {\r",
+									"        pm.expect(link).to.have.property(\"url\");\r",
+									"        pm.expect(link).to.have.property(\"label\");\r",
+									"        pm.expect(link).to.have.property(\"active\");\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"pm.test(\"next_page_url correctness\", () => {\r",
+									"    if (json.current_page < json.last_page) {\r",
+									"        pm.expect(json.next_page_url).to.be.a(\"string\");\r",
+									"        pm.expect(json.next_page_url).to.include(`page=${json.current_page + 1}`);\r",
+									"    } else {\r",
+									"        pm.expect(json.next_page_url).to.eql(null);\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									"pm.test(\"prev_page_url correctness\", () => {\r",
+									"    if (json.current_page > 1) {\r",
+									"        pm.expect(json.prev_page_url).to.be.a(\"string\");\r",
+									"        pm.expect(json.prev_page_url).to.include(`page=${json.current_page - 1}`);\r",
+									"    } else {\r",
+									"        pm.expect(json.prev_page_url).to.eql(null);\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									"pm.test(\"links include Previous and Next\", () => {\r",
+									"    const labels = json.links.map(l => l.label);\r",
+									"    pm.expect(labels).to.include(\"Previous\");\r",
+									"    pm.expect(labels).to.include(\"Next\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/breeds?limit={{floatBreedsLimit}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"breeds"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "{{floatBreedsLimit}}",
+									"description": "limit the amount of results returned"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get a list of breeds: limit = 0",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const json = pm.response.json();\r",
+									"\r",
+									"pm.test(\"Status code is 200\", () => {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is JSON\", () => {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response body is an empty object\", () => {\r",
+									"    pm.expect(json).to.be.an(\"object\");\r",
+									"    pm.expect(Object.keys(json).length).to.eql(0);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/breeds?limit={{limitEqualsZero}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"breeds"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "{{limitEqualsZero}}",
+									"description": "limit the amount of results returned"
+								}
+							]
+						},
+						"description": "Expected: 200 and empty object when limit = 0 (no data)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get a list of breeds: limit > totalBreeds",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const json = pm.response.json();\r",
+									"\r",
+									"pm.test(\"Status code is 200\", () => {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is JSON\", () => {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response body is an object\", () => {\r",
+									"    pm.expect(json).to.be.an(\"object\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has data array\", () => {\r",
+									"    pm.expect(json).to.have.property(\"data\");\r",
+									"    pm.expect(json.data).to.be.an(\"array\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Pagination fields exist\", () => {\r",
+									"    pm.expect(json).to.have.property(\"current_page\");\r",
+									"    pm.expect(json).to.have.property(\"per_page\");\r",
+									"    pm.expect(json).to.have.property(\"last_page\");\r",
+									"    pm.expect(json).to.have.property(\"next_page_url\");\r",
+									"    pm.expect(json).to.have.property(\"prev_page_url\");\r",
+									"    pm.expect(json).to.have.property(\"total\");\r",
+									"    pm.expect(json).to.have.property(\"data\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Pagination fields have correct types\", () => {\r",
+									"    pm.expect(json.current_page).to.be.a(\"number\");\r",
+									"    pm.expect(json.per_page).to.be.a(\"number\");\r",
+									"    pm.expect(json.last_page).to.be.a(\"number\");\r",
+									"    pm.expect(json.total).to.be.a(\"number\");\r",
+									"    pm.expect(json.data).to.be.an(\"array\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Data array length matches per_page\", () => {\r",
+									"    pm.expect(json.data.length).to.be.at.most(json.per_page);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"last_page matches total/per_page\", () => {\r",
+									"    const expectedLastPage = Math.ceil(json.total / json.per_page);\r",
+									"    pm.expect(json.last_page).to.eql(expectedLastPage);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Data items have required fields\", () => {\r",
+									"    if (json.data.length > 0) {\r",
+									"        const item = json.data[0];\r",
+									"\r",
+									"        pm.expect(item).to.have.property(\"breed\");\r",
+									"        pm.expect(item).to.have.property(\"country\");\r",
+									"        pm.expect(item).to.have.property(\"origin\");\r",
+									"        pm.expect(item).to.have.property(\"coat\");\r",
+									"        pm.expect(item).to.have.property(\"pattern\");\r",
+									"\r",
+									"        pm.expect(item.breed).to.be.a(\"string\");\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									"pm.test(\"links array exists and is valid\", () => {\r",
+									"    pm.expect(json.links).to.be.an(\"array\");\r",
+									"    json.links.forEach(link => {\r",
+									"        pm.expect(link).to.have.property(\"url\");\r",
+									"        pm.expect(link).to.have.property(\"label\");\r",
+									"        pm.expect(link).to.have.property(\"active\");\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"pm.test(\"next_page_url correctness\", () => {\r",
+									"    if (json.current_page < json.last_page) {\r",
+									"        pm.expect(json.next_page_url).to.be.a(\"string\");\r",
+									"        pm.expect(json.next_page_url).to.include(`page=${json.current_page + 1}`);\r",
+									"    } else {\r",
+									"        pm.expect(json.next_page_url).to.eql(null);\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									"pm.test(\"prev_page_url correctness\", () => {\r",
+									"    if (json.current_page > 1) {\r",
+									"        pm.expect(json.prev_page_url).to.be.a(\"string\");\r",
+									"        pm.expect(json.prev_page_url).to.include(`page=${json.current_page - 1}`);\r",
+									"    } else {\r",
+									"        pm.expect(json.prev_page_url).to.eql(null);\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									"pm.test(\"links include Previous and Next\", () => {\r",
+									"    const labels = json.links.map(l => l.label);\r",
+									"    pm.expect(labels).to.include(\"Previous\");\r",
+									"    pm.expect(labels).to.include(\"Next\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/breeds?limit={{limitAboveTotalBreeds}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"breeds"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "{{limitAboveTotalBreeds}}",
+									"description": "limit the amount of results returned"
+								}
+							]
+						},
+						"description": "Expected: 200 and empty object when limit = 0 (no data)."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Negative tests",
+			"item": [
+				{
+					"name": "Get a list of breeds: limit is empty",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const json = pm.response.json();\r",
+									"\r",
+									"pm.test(\"Status code is 400\", () => {\r",
+									"    pm.response.to.have.status(400);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is JSON\", () => {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Data should not be returned\", () => {\r",
+									"    pm.expect(json.data).to.be.undefined;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/breeds?limit=",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"breeds"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get a list of breeds: limit is a string",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const json = pm.response.json();\r",
+									"\r",
+									"pm.test(\"Status code is 400\", () => {\r",
+									"    pm.response.to.have.status(400);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is JSON\", () => {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Data should not be returned\", () => {\r",
+									"    pm.expect(json.data).to.be.undefined;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/breeds?limit={{limitString}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"breeds"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "{{limitString}}",
+									"description": "limit the amount of results returned"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get a list of breeds: limit contains special characters",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const json = pm.response.json();\r",
+									"\r",
+									"pm.test(\"Status code is 400\", () => {\r",
+									"    pm.response.to.have.status(400);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is JSON\", () => {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Data should not be returned\", () => {\r",
+									"    pm.expect(json.data).to.be.undefined;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/breeds?limit={{limitSpecialCharacter}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"breeds"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "{{limitSpecialCharacter}}",
+									"description": "limit the amount of results returned"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get a list of breeds: -totalBreeds < limit < 0",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const json = pm.response.json();\r",
+									"\r",
+									"pm.test(\"Status code is 400\", () => {\r",
+									"    pm.response.to.have.status(400);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is JSON\", () => {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Data should not be returned\", () => {\r",
+									"    pm.expect(json.data).to.be.undefined;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/breeds?limit={{limitNegativeValue}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"breeds"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "{{limitNegativeValue}}",
+									"description": "limit the amount of results returned"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					"const random = () => Math.floor(Math.random() * pm.variables.get('totalBreeds')) + 1;\r",
+					"const randomFloat = () => Math.random() * pm.variables.get('totalBreeds') + 1;\r",
+					"const randomNegative  = () => -(Math.floor(Math.random() * pm.variables.get('totalBreeds')) + 1);\r",
+					"const randomAboveTotalBreeds  = () => pm.variables.get('totalBreeds') + Math.floor(Math.random() * pm.variables.get('totalBreeds')) + 1;\r",
+					"\r",
+					"pm.collectionVariables.set('breedsLimit', random());\r",
+					"pm.collectionVariables.set('floatBreedsLimit', randomFloat());\r",
+					"pm.collectionVariables.set('limitNegativeValue', String(randomNegative()));\r",
+					"pm.collectionVariables.set('limitAboveTotalBreeds', String(randomAboveTotalBreeds()));\r",
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://catfact.ninja"
+		},
+		{
+			"key": "totalBreeds",
+			"value": "98",
+			"description": {
+				"content": "Value based on total breeds returned from request",
+				"type": "text/plain"
+			}
+		},
+		{
+			"key": "limitEqualsZero",
+			"value": "0",
+			"description": {
+				"content": "Value is fixed",
+				"type": "text/plain"
+			}
+		},
+		{
+			"key": "limitSpecialCharacter",
+			"value": "!@#$%^&*()",
+			"description": {
+				"content": "Value is an example",
+				"type": "text/plain"
+			}
+		},
+		{
+			"key": "limitNegativeValue",
+			"value": -74,
+			"description": {
+				"content": "Value is an example and is randomized each time",
+				"type": "text/plain"
+			}
+		},
+		{
+			"key": "limitString",
+			"value": "randomString",
+			"description": {
+				"content": "Value is an example",
+				"type": "text/plain"
+			}
+		},
+		{
+			"key": "breedsLimit",
+			"value": 74,
+			"description": {
+				"content": "Value is an example and is randomized each time",
+				"type": "text/plain"
+			}
+		},
+		{
+			"key": "floatBreedsLimit",
+			"value": 16.15304297868292,
+			"description": {
+				"content": "Value is an example and is randomized each time",
+				"type": "text/plain"
+			}
+		},
+		{
+			"key": "limitAboveTotalBreeds",
+			"value": "98931"
+		}
+	]
+}
